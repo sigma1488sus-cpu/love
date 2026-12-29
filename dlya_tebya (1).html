@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#12030a">
+<title>Для тебя</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; }
+  body {
+    background: radial-gradient(circle at 50% 45%, #1c0510 0%, #0c0207 55%, #040102 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100dvh; position: relative; transition: background 1.2s ease;
+  }
+  body.healed { background: radial-gradient(circle at 50% 45%, #3a0b1d 0%, #1a0510 55%, #060103 100%); }
+  .particle {
+    position: absolute; bottom: -20px; width: 6px; height: 6px;
+    background: rgba(255, 105, 150, 0.45); border-radius: 50%;
+    animation: floatUp linear infinite; pointer-events: none;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 0; }
+    15% { opacity: 0.7; }
+    100% { transform: translateY(-110vh) scale(0.3); opacity: 0; }
+  }
+  .heart-wrap {
+    position: relative; width: min(62vw, 260px); height: min(62vw, 260px);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    filter: drop-shadow(0 0 18px rgba(120, 20, 45, 0.5));
+    transition: filter 1s ease, transform 0.2s ease; -webkit-tap-highlight-color: transparent;
+  }
+  .heart-wrap:active { transform: scale(0.95); }
+  .heart-wrap.healed {
+    filter: drop-shadow(0 0 40px rgba(255, 40, 100, 0.75));
+    animation: heartbeat 1.4s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); } 14% { transform: scale(1.1); }
+    28% { transform: scale(1); } 42% { transform: scale(1.08); } 56% { transform: scale(1); }
+  }
+  .heart-shape { width: 100%; height: 100%; position: relative; }
+  .heart-shape svg { width: 100%; height: 100%; overflow: visible; }
+  .heart-path { fill: url(#heartGradDark); transition: fill 1s ease; }
+  .heart-wrap.healed .heart-path { fill: url(#heartGrad); }
+  .crack {
+    fill: none; stroke: #050102; stroke-width: 3; stroke-linecap: round;
+    stroke-linejoin: round; opacity: 1; transition: opacity 0.9s ease;
+  }
+  .heart-wrap.healed .crack { opacity: 0; }
+  .crack-glow {
+    fill: none; stroke: #ff5c85; stroke-width: 1.2; opacity: 0.25;
+    transition: opacity 0.9s ease;
+  }
+  .heart-wrap.healed .crack-glow { opacity: 0; }
+  .love-text {
+    margin-top: 30px; font-size: clamp(22px, 7vw, 34px); font-weight: 700;
+    letter-spacing: 1px; color: #ffd6e5;
+    text-shadow: 0 0 18px rgba(255, 70, 120, 0.75), 0 0 40px rgba(255, 40, 100, 0.35);
+    opacity: 0; transform: translateY(14px) scale(0.95);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+    text-align: center; padding: 0 16px;
+  }
+  .love-text.show { opacity: 1; transform: translateY(0) scale(1); }
+  .hint {
+    position: absolute; bottom: calc(24px + env(safe-area-inset-bottom));
+    font-size: 13px; color: rgba(255, 190, 210, 0.55); letter-spacing: 0.5px;
+    opacity: 1; transition: opacity 0.6s ease; text-align: center; padding: 0 20px;
+  }
+  .hint.hide { opacity: 0; }
+  .spark {
+    position: fixed; width: 9px; height: 9px; background: #ff7aa2; border-radius: 50%;
+    pointer-events: none; animation: sparkFly 0.8s ease-out forwards;
+    box-shadow: 0 0 12px #ff4d7d; z-index: 50;
+  }
+  @keyframes sparkFly {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+  }
+  .pulse-ring {
+    position: fixed; border: 2px solid rgba(255, 90, 140, 0.6); border-radius: 50%;
+    pointer-events: none; animation: ringExpand 0.9s ease-out forwards; z-index: 40;
+  }
+  @keyframes ringExpand {
+    0% { width: 0; height: 0; opacity: 0.8; transform: translate(-50%, -50%); }
+    100% { width: 380px; height: 380px; opacity: 0; transform: translate(-50%, -50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="heart-wrap" id="heartWrap" role="button" tabindex="0" aria-label="Собрать сердце">
+  <div class="heart-shape">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <radialGradient id="heartGradDark" cx="35%" cy="30%" r="75%">
+          <stop offset="0%" stop-color="#3a2630"/><stop offset="55%" stop-color="#24141b"/><stop offset="100%" stop-color="#140a0e"/>
+        </radialGradient>
+        <radialGradient id="heartGrad" cx="35%" cy="30%" r="75%">
+          <stop offset="0%" stop-color="#ff9db8"/><stop offset="45%" stop-color="#ff3d6e"/><stop offset="100%" stop-color="#b8002e"/>
+        </radialGradient>
+      </defs>
+      <path class="heart-path" d="M50 86 C50 86, 8 60, 8 34 C8 18, 22 8, 36 8 C44 8, 50 14, 50 22 C50 14, 56 8, 64 8 C78 8, 92 18, 92 34 C92 60, 50 86, 50 86 Z"/>
+      <path class="crack-glow" d="M50 20 L47 33 L53 42 L46 54 L52 63 L49 74 L50 84"/>
+      <path class="crack" d="M50 20 L47 33 L53 42 L46 54 L52 63 L49 74 L50 84"/>
+    </svg>
+  </div>
+</div>
+<div class="love-text" id="loveText">люблю тебя киса💋</div>
+<div class="hint" id="hint">нажми, чтобы собрать сердце</div>
+<script>
+const wrap = document.getElementById('heartWrap');
+const loveText = document.getElementById('loveText');
+const hint = document.getElementById('hint');
+const body = document.body;
+let healed = false;
+
+function spawnBgParticle() {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + 'vw';
+  p.style.animationDuration = (6 + Math.random() * 8) + 's';
+  p.style.width = p.style.height = (3 + Math.random() * 5) + 'px';
+  p.style.opacity = 0;
+  body.appendChild(p);
+  setTimeout(() => p.remove(), 15000);
+}
+setInterval(spawnBgParticle, 500);
+for (let i = 0; i < 10; i++) setTimeout(spawnBgParticle, i * 200);
+
+function burstSparks(cx, cy) {
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const angle = (Math.PI * 2 * i) / 18 + Math.random() * 0.4;
+    const dist = 70 + Math.random() * 110;
+    s.style.left = cx + 'px'; s.style.top = cy + 'px';
+    s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    body.appendChild(s);
+    setTimeout(() => s.remove(), 850);
+  }
+}
+function spawnRing(cx, cy) {
+  const ring = document.createElement('div');
+  ring.className = 'pulse-ring';
+  ring.style.left = cx + 'px'; ring.style.top = cy + 'px';
+  body.appendChild(ring);
+  setTimeout(() => ring.remove(), 950);
+}
+function healHeart() {
+  if (healed) return;
+  healed = true;
+  const rect = wrap.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  wrap.classList.add('healed');
+  body.classList.add('healed');
+  setTimeout(() => { loveText.classList.add('show'); hint.classList.add('hide'); }, 500);
+  burstSparks(cx, cy);
+  spawnRing(cx, cy);
+  if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
+}
+wrap.addEventListener('click', healHeart);
+wrap.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); healHeart(); }
+});
+</script>
+</body>
+</html>
